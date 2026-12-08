@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd" identifier="m-conveyor-lu3">
+  <name>RAMI 4.0 conveyor cell architecture</name>
+  <documentation>Model of a two-drive conveyor cell and its plant maintenance services.</documentation>
+  <elements>
+    <element identifier="e-operator" xsi:type="BusinessRole">
+      <name>Maintenance technician</name>
+      <documentation>Reviews evidence before deciding whether an inspection is needed.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Business</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-review" xsi:type="BusinessProcess">
+      <name>Review drive alert</name>
+      <documentation>Acknowledges the alert, compares the evidence with recent operation and makes an inspection decision.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Business</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-dispatch" xsi:type="BusinessProcess">
+      <name>Schedule inspection</name>
+      <documentation>Creates or updates a work order after the technician confirms that inspection is required.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Business</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-orders" xsi:type="BusinessObject">
+      <name>Work order</name>
+      <documentation>Records the drive, supporting evidence, responsible team and inspection outcome.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Business</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-gateway" xsi:type="ApplicationComponent">
+      <name>Cell gateway</name>
+      <documentation>Reads PLC telemetry, publishes 1 Hz features and buffers records across uplink outages.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Integration</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-broker" xsi:type="ApplicationComponent">
+      <name>Plant MQTT broker</name>
+      <documentation>Transfers feature packets from the cell to the plant ingestion service.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Communication</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-ingest" xsi:type="ApplicationComponent">
+      <name>Telemetry ingestion</name>
+      <documentation>Validates feature packets and stores them by site, stream and sequence.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Information</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-history" xsi:type="DataObject">
+      <name>Drive telemetry history</name>
+      <documentation>Stores timestamped per-drive observations, quality flags and operating state.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Information</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-condition" xsi:type="DataObject">
+      <name>Condition status</name>
+      <documentation>Contains the per-drive condition and data-quality states used for maintenance review.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Information</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-rules" xsi:type="ApplicationComponent">
+      <name>Condition analytics</name>
+      <documentation>Uses speed-adjusted references and consecutive-sample rules to assess drive condition at the cell.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Functional</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-local" xsi:type="ApplicationComponent">
+      <name>Local console</name>
+      <documentation>Shows the current readings and alerts and stays available during an uplink outage.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Functional</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-portal" xsi:type="ApplicationComponent">
+      <name>Plant dashboard</name>
+      <documentation>Shows stored trends and data freshness across cells.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Functional</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-drive" xsi:type="Equipment">
+      <name>Conveyor drives</name>
+      <documentation>CV-01 and CV-02, including the motor, encoder and bearing sensors.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Asset</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="e-plc" xsi:type="Device">
+      <name>Cell PLC</name>
+      <documentation>Controls the cell locally and exposes drive state for read-only collection.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-1">
+          <value>Integration</value>
+        </property>
+      </properties>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="r-controls" source="e-plc" target="e-drive" xsi:type="Association">
+      <name>Local control</name>
+      <documentation>The PLC retains direct local drive control and interlocks.</documentation>
+    </relationship>
+    <relationship identifier="r-reads" source="e-plc" target="e-gateway" xsi:type="Flow">
+      <name>OPC UA</name>
+      <documentation>Read-only movement of measured values and status from PLC to gateway.</documentation>
+    </relationship>
+    <relationship identifier="r-publish" source="e-gateway" target="e-broker" xsi:type="Flow">
+      <name>MQTT</name>
+      <documentation>Gateway publishes timestamped feature packets or replays buffered packets.</documentation>
+    </relationship>
+    <relationship identifier="r-consume" source="e-broker" target="e-ingest" xsi:type="Flow">
+      <name>Samples</name>
+      <documentation>The plant service consumes packets and checks identity and quality.</documentation>
+    </relationship>
+    <relationship identifier="r-append" source="e-ingest" target="e-history" xsi:type="Access" accessType="Write">
+      <name>Write</name>
+      <documentation>Persists accepted telemetry and prevents duplicate writes.</documentation>
+    </relationship>
+    <relationship identifier="r-query" source="e-portal" target="e-history" xsi:type="Access" accessType="Read">
+      <name>Read</name>
+      <documentation>Reads timestamped trends and the last update for each drive.</documentation>
+    </relationship>
+    <relationship identifier="r-score" source="e-gateway" target="e-rules" xsi:type="Flow">
+      <name>Local features</name>
+      <documentation>Supplies valid feature samples to the cell's condition analytics.</documentation>
+    </relationship>
+    <relationship identifier="r-record" source="e-rules" target="e-condition" xsi:type="Access" accessType="Write">
+      <name>Write</name>
+      <documentation>Updates the condition or stale-data status for the drive.</documentation>
+    </relationship>
+    <relationship identifier="r-observe" source="e-local" target="e-condition" xsi:type="Access" accessType="Read">
+      <name>Read</name>
+      <documentation>Reads the current condition and data-quality state.</documentation>
+    </relationship>
+    <relationship identifier="r-alert" source="e-rules" target="e-local" xsi:type="Flow">
+      <name>Alerts</name>
+      <documentation>Sends current alerts with the drive identifier and supporting values.</documentation>
+    </relationship>
+    <relationship identifier="r-assignment" source="e-operator" target="e-review" xsi:type="Assignment">
+      <name>Performs</name>
+      <documentation>Assigns responsibility for reviewing the drive alert to a maintenance technician.</documentation>
+    </relationship>
+    <relationship identifier="r-localview" source="e-local" target="e-review" xsi:type="Serving">
+      <name>Live evidence</name>
+      <documentation>Supports the review with current condition and local alerts.</documentation>
+    </relationship>
+    <relationship identifier="r-plantview" source="e-portal" target="e-review" xsi:type="Serving">
+      <name>Trend evidence</name>
+      <documentation>Supports the review with history and freshness information.</documentation>
+    </relationship>
+    <relationship identifier="r-decision" source="e-review" target="e-dispatch" xsi:type="Triggering">
+      <name>If confirmed</name>
+      <documentation>Starts maintenance planning only when the technician confirms an inspection is needed.</documentation>
+    </relationship>
+    <relationship identifier="r-workorder" source="e-dispatch" target="e-orders" xsi:type="Access" accessType="Write">
+      <name>Write</name>
+      <documentation>Creates or updates the maintenance work order.</documentation>
+    </relationship>
+  </relationships>
+  <organizations>
+    <item>
+      <label>Business</label>
+      <item identifierRef="e-operator" />
+      <item identifierRef="e-review" />
+      <item identifierRef="e-dispatch" />
+      <item identifierRef="e-orders" />
+    </item>
+    <item>
+      <label>Application</label>
+      <item identifierRef="e-gateway" />
+      <item identifierRef="e-broker" />
+      <item identifierRef="e-ingest" />
+      <item identifierRef="e-history" />
+      <item identifierRef="e-condition" />
+      <item identifierRef="e-rules" />
+      <item identifierRef="e-local" />
+      <item identifierRef="e-portal" />
+    </item>
+    <item>
+      <label>Technology &amp; Physical</label>
+      <item identifierRef="e-drive" />
+      <item identifierRef="e-plc" />
+    </item>
+    <item>
+      <label>Relations</label>
+      <item identifierRef="r-controls" />
+      <item identifierRef="r-reads" />
+      <item identifierRef="r-publish" />
+      <item identifierRef="r-consume" />
+      <item identifierRef="r-append" />
+      <item identifierRef="r-query" />
+      <item identifierRef="r-score" />
+      <item identifierRef="r-record" />
+      <item identifierRef="r-observe" />
+      <item identifierRef="r-alert" />
+      <item identifierRef="r-assignment" />
+      <item identifierRef="r-localview" />
+      <item identifierRef="r-plantview" />
+      <item identifierRef="r-decision" />
+      <item identifierRef="r-workorder" />
+    </item>
+    <item>
+      <label>Views</label>
+      <item identifierRef="v-rami" />
+      <item identifierRef="v-telemetry" />
+      <item identifierRef="v-maintenance" />
+    </item>
+  </organizations>
+  <propertyDefinitions>
+    <propertyDefinition identifier="propid-1" type="string">
+      <name>RAMI 4.0 layer</name>
+    </propertyDefinition>
+  </propertyDefinitions>
+  <views>
+    <diagrams>
+      <view identifier="v-rami" xsi:type="Diagram">
+        <name>RAMI 4.0 layer mapping</name>
+        <documentation>Maps the cell architecture to six RAMI 4.0 layers. The scope extends from field and control devices through the station to plant maintenance.</documentation>
+        <node identifier="n-rami-label-0" xsi:type="Label" x="24" y="28" w="146" h="56">
+          <label>Business</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-label-1" xsi:type="Label" x="24" y="125" w="146" h="56">
+          <label>Functional</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-label-2" xsi:type="Label" x="24" y="222" w="146" h="56">
+          <label>Information</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-label-3" xsi:type="Label" x="24" y="319" w="146" h="56">
+          <label>Communication</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-label-4" xsi:type="Label" x="24" y="416" w="146" h="56">
+          <label>Integration</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-label-5" xsi:type="Label" x="24" y="513" w="146" h="56">
+          <label>Asset</label>
+          <style>
+            <fillColor r="255" g="255" b="255" a="100" />
+            <lineColor r="92" g="92" b="92" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-operator" elementRef="e-operator" xsi:type="Element" x="192" y="28" w="198" h="56">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-review" elementRef="e-review" xsi:type="Element" x="432" y="28" w="198" h="56">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-dispatch" elementRef="e-dispatch" xsi:type="Element" x="672" y="28" w="198" h="56">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-orders" elementRef="e-orders" xsi:type="Element" x="912" y="28" w="198" h="56">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-rules" elementRef="e-rules" xsi:type="Element" x="192" y="125" w="198" h="56">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-local" elementRef="e-local" xsi:type="Element" x="432" y="125" w="198" h="56">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-portal" elementRef="e-portal" xsi:type="Element" x="672" y="125" w="198" h="56">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-ingest" elementRef="e-ingest" xsi:type="Element" x="192" y="222" w="198" h="56">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-history" elementRef="e-history" xsi:type="Element" x="432" y="222" w="198" h="56">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-condition" elementRef="e-condition" xsi:type="Element" x="672" y="222" w="198" h="56">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-broker" elementRef="e-broker" xsi:type="Element" x="192" y="319" w="198" h="56">
+          <style>
+            <fillColor r="221" g="229" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-plc" elementRef="e-plc" xsi:type="Element" x="192" y="416" w="198" h="56">
+          <style>
+            <fillColor r="235" g="231" b="240" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-gateway" elementRef="e-gateway" xsi:type="Element" x="432" y="416" w="198" h="56">
+          <style>
+            <fillColor r="235" g="231" b="240" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-rami-drive" elementRef="e-drive" xsi:type="Element" x="192" y="513" w="198" h="56">
+          <style>
+            <fillColor r="232" g="234" b="237" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+      </view>
+      <view identifier="v-telemetry" xsi:type="Diagram">
+        <name>Telemetry and local control</name>
+        <documentation>Shows the telemetry path from the cell to plant history and the local health path. The PLC retains conveyor control.</documentation>
+        <node identifier="n-telemetry-plc" elementRef="e-plc" xsi:type="Element" x="34" y="45" w="193" h="65">
+          <style>
+            <fillColor r="235" g="231" b="240" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-gateway" elementRef="e-gateway" xsi:type="Element" x="285" y="45" w="193" h="65">
+          <style>
+            <fillColor r="235" g="231" b="240" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-broker" elementRef="e-broker" xsi:type="Element" x="536" y="45" w="193" h="65">
+          <style>
+            <fillColor r="221" g="229" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-ingest" elementRef="e-ingest" xsi:type="Element" x="787" y="45" w="193" h="65">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-drive" elementRef="e-drive" xsi:type="Element" x="34" y="210" w="193" h="65">
+          <style>
+            <fillColor r="232" g="234" b="237" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-rules" elementRef="e-rules" xsi:type="Element" x="285" y="210" w="193" h="65">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-local" elementRef="e-local" xsi:type="Element" x="536" y="210" w="193" h="65">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-history" elementRef="e-history" xsi:type="Element" x="787" y="210" w="193" h="65">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-condition" elementRef="e-condition" xsi:type="Element" x="397" y="368" w="221" h="65">
+          <style>
+            <fillColor r="219" g="233" b="248" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-telemetry-portal" elementRef="e-portal" xsi:type="Element" x="787" y="368" w="193" h="65">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <connection identifier="c-telemetry-controls" relationshipRef="r-controls" xsi:type="Relationship" source="n-telemetry-plc" target="n-telemetry-drive">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-reads" relationshipRef="r-reads" xsi:type="Relationship" source="n-telemetry-plc" target="n-telemetry-gateway">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-publish" relationshipRef="r-publish" xsi:type="Relationship" source="n-telemetry-gateway" target="n-telemetry-broker">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-score" relationshipRef="r-score" xsi:type="Relationship" source="n-telemetry-gateway" target="n-telemetry-rules">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-consume" relationshipRef="r-consume" xsi:type="Relationship" source="n-telemetry-broker" target="n-telemetry-ingest">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-append" relationshipRef="r-append" xsi:type="Relationship" source="n-telemetry-ingest" target="n-telemetry-history">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-alert" relationshipRef="r-alert" xsi:type="Relationship" source="n-telemetry-rules" target="n-telemetry-local">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-record" relationshipRef="r-record" xsi:type="Relationship" source="n-telemetry-rules" target="n-telemetry-condition">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-observe" relationshipRef="r-observe" xsi:type="Relationship" source="n-telemetry-local" target="n-telemetry-condition">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-telemetry-query" relationshipRef="r-query" xsi:type="Relationship" source="n-telemetry-portal" target="n-telemetry-history">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+      </view>
+      <view identifier="v-maintenance" xsi:type="Diagram">
+        <name>Maintenance decision and work order</name>
+        <documentation>Shows who reviews an alert, which application views support the review and how a confirmed decision becomes a work order.</documentation>
+        <node identifier="n-maintenance-operator" elementRef="e-operator" xsi:type="Element" x="36" y="45" w="210" h="64">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-maintenance-review" elementRef="e-review" xsi:type="Element" x="398" y="45" w="210" h="64">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-maintenance-dispatch" elementRef="e-dispatch" xsi:type="Element" x="753" y="45" w="210" h="64">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-maintenance-local" elementRef="e-local" xsi:type="Element" x="225" y="228" w="213" h="64">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-maintenance-portal" elementRef="e-portal" xsi:type="Element" x="550" y="228" w="191" h="64">
+          <style>
+            <fillColor r="215" g="236" b="228" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <node identifier="n-maintenance-orders" elementRef="e-orders" xsi:type="Element" x="753" y="342" w="210" h="64">
+          <style>
+            <fillColor r="248" g="231" b="189" a="100" />
+            <lineColor r="41" g="49" b="61" a="100" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </node>
+        <connection identifier="c-maintenance-assignment" relationshipRef="r-assignment" xsi:type="Relationship" source="n-maintenance-operator" target="n-maintenance-review">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-maintenance-decision" relationshipRef="r-decision" xsi:type="Relationship" source="n-maintenance-review" target="n-maintenance-dispatch">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-maintenance-workorder" relationshipRef="r-workorder" xsi:type="Relationship" source="n-maintenance-dispatch" target="n-maintenance-orders">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-maintenance-localview" relationshipRef="r-localview" xsi:type="Relationship" source="n-maintenance-local" target="n-maintenance-review">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+        <connection identifier="c-maintenance-plantview" relationshipRef="r-plantview" xsi:type="Relationship" source="n-maintenance-portal" target="n-maintenance-review">
+          <style>
+            <lineColor r="0" g="0" b="0" />
+            <font name="Calibri" size="12">
+              <color r="0" g="0" b="0" />
+            </font>
+          </style>
+        </connection>
+      </view>
+    </diagrams>
+  </views>
+</model>

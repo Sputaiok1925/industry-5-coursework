@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="RAMI 4.0 conveyor cell architecture" id="m-conveyor-lu3" version="5.0.0">
+  <folder name="Strategy" id="id-2c756775472242968c5996696f1d4436" type="strategy"/>
+  <folder name="Business" id="id-9bcc34e7cbc64eec99c7282c3544199f" type="business">
+    <element xsi:type="archimate:BusinessRole" name="Maintenance technician" id="e-operator">
+      <documentation>Reviews evidence before deciding whether an inspection is needed.</documentation>
+      <property key="RAMI 4.0 layer" value="Business"/>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Review drive alert" id="e-review">
+      <documentation>Acknowledges the alert, compares the evidence with recent operation and makes an inspection decision.</documentation>
+      <property key="RAMI 4.0 layer" value="Business"/>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Schedule inspection" id="e-dispatch">
+      <documentation>Creates or updates a work order after the technician confirms that inspection is required.</documentation>
+      <property key="RAMI 4.0 layer" value="Business"/>
+    </element>
+    <element xsi:type="archimate:BusinessObject" name="Work order" id="e-orders">
+      <documentation>Records the drive, supporting evidence, responsible team and inspection outcome.</documentation>
+      <property key="RAMI 4.0 layer" value="Business"/>
+    </element>
+  </folder>
+  <folder name="Application" id="id-2851f09477eb4627ae3dcb2aabaea078" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="Cell gateway" id="e-gateway">
+      <documentation>Reads PLC telemetry, publishes 1 Hz features and buffers records across uplink outages.</documentation>
+      <property key="RAMI 4.0 layer" value="Integration"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Plant MQTT broker" id="e-broker">
+      <documentation>Transfers feature packets from the cell to the plant ingestion service.</documentation>
+      <property key="RAMI 4.0 layer" value="Communication"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Telemetry ingestion" id="e-ingest">
+      <documentation>Validates feature packets and stores them by site, stream and sequence.</documentation>
+      <property key="RAMI 4.0 layer" value="Information"/>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Drive telemetry history" id="e-history">
+      <documentation>Stores timestamped per-drive observations, quality flags and operating state.</documentation>
+      <property key="RAMI 4.0 layer" value="Information"/>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Condition status" id="e-condition">
+      <documentation>Contains the per-drive condition and data-quality states used for maintenance review.</documentation>
+      <property key="RAMI 4.0 layer" value="Information"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Condition analytics" id="e-rules">
+      <documentation>Uses speed-adjusted references and consecutive-sample rules to assess drive condition at the cell.</documentation>
+      <property key="RAMI 4.0 layer" value="Functional"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Local console" id="e-local">
+      <documentation>Shows the current readings and alerts and stays available during an uplink outage.</documentation>
+      <property key="RAMI 4.0 layer" value="Functional"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Plant dashboard" id="e-portal">
+      <documentation>Shows stored trends and data freshness across cells.</documentation>
+      <property key="RAMI 4.0 layer" value="Functional"/>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-04aa3d26c2104693b7036f20e3b9d84b" type="technology">
+    <element xsi:type="archimate:Equipment" name="Conveyor drives" id="e-drive">
+      <documentation>CV-01 and CV-02, including the motor, encoder and bearing sensors.</documentation>
+      <property key="RAMI 4.0 layer" value="Asset"/>
+    </element>
+    <element xsi:type="archimate:Device" name="Cell PLC" id="e-plc">
+      <documentation>Controls the cell locally and exposes drive state for read-only collection.</documentation>
+      <property key="RAMI 4.0 layer" value="Integration"/>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-42f5ab273e0d4b0b9db97db1a6977724" type="motivation"/>
+  <folder name="Implementation &amp; Migration" id="id-1a4c302da240499397a9c59878f227c1" type="implementation_migration"/>
+  <folder name="Other" id="id-1be32c7e419b4250bbb4e2cc2e3d692c" type="other"/>
+  <folder name="Relations" id="id-01675fe60fcd47bcb7fe3388a2441477" type="relations">
+    <element xsi:type="archimate:AssociationRelationship" name="Local control" id="r-controls" source="e-plc" target="e-drive">
+      <documentation>The PLC retains direct local drive control and interlocks.</documentation>
+    </element>
+    <element xsi:type="archimate:FlowRelationship" name="OPC UA" id="r-reads" source="e-plc" target="e-gateway">
+      <documentation>Read-only movement of measured values and status from PLC to gateway.</documentation>
+    </element>
+    <element xsi:type="archimate:FlowRelationship" name="MQTT" id="r-publish" source="e-gateway" target="e-broker">
+      <documentation>Gateway publishes timestamped feature packets or replays buffered packets.</documentation>
+    </element>
+    <element xsi:type="archimate:FlowRelationship" name="Samples" id="r-consume" source="e-broker" target="e-ingest">
+      <documentation>The plant service consumes packets and checks identity and quality.</documentation>
+    </element>
+    <element xsi:type="archimate:AccessRelationship" name="Write" id="r-append" source="e-ingest" target="e-history">
+      <documentation>Persists accepted telemetry and prevents duplicate writes.</documentation>
+    </element>
+    <element xsi:type="archimate:AccessRelationship" name="Read" id="r-query" source="e-portal" target="e-history" accessType="1">
+      <documentation>Reads timestamped trends and the last update for each drive.</documentation>
+    </element>
+    <element xsi:type="archimate:FlowRelationship" name="Local features" id="r-score" source="e-gateway" target="e-rules">
+      <documentation>Supplies valid feature samples to the cell's condition analytics.</documentation>
+    </element>
+    <element xsi:type="archimate:AccessRelationship" name="Write" id="r-record" source="e-rules" target="e-condition">
+      <documentation>Updates the condition or stale-data status for the drive.</documentation>
+    </element>
+    <element xsi:type="archimate:AccessRelationship" name="Read" id="r-observe" source="e-local" target="e-condition" accessType="1">
+      <documentation>Reads the current condition and data-quality state.</documentation>
+    </element>
+    <element xsi:type="archimate:FlowRelationship" name="Alerts" id="r-alert" source="e-rules" target="e-local">
+      <documentation>Sends current alerts with the drive identifier and supporting values.</documentation>
+    </element>
+    <element xsi:type="archimate:AssignmentRelationship" name="Performs" id="r-assignment" source="e-operator" target="e-review">
+      <documentation>Assigns responsibility for reviewing the drive alert to a maintenance technician.</documentation>
+    </element>
+    <element xsi:type="archimate:ServingRelationship" name="Live evidence" id="r-localview" source="e-local" target="e-review">
+      <documentation>Supports the review with current condition and local alerts.</documentation>
+    </element>
+    <element xsi:type="archimate:ServingRelationship" name="Trend evidence" id="r-plantview" source="e-portal" target="e-review">
+      <documentation>Supports the review with history and freshness information.</documentation>
+    </element>
+    <element xsi:type="archimate:TriggeringRelationship" name="If confirmed" id="r-decision" source="e-review" target="e-dispatch">
+      <documentation>Starts maintenance planning only when the technician confirms an inspection is needed.</documentation>
+    </element>
+    <element xsi:type="archimate:AccessRelationship" name="Write" id="r-workorder" source="e-dispatch" target="e-orders">
+      <documentation>Creates or updates the maintenance work order.</documentation>
+    </element>
+  </folder>
+  <folder name="Views" id="id-93d7f1cc96f04d72b86e25cda541bde7" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="RAMI 4.0 layer mapping" id="v-rami">
+      <child xsi:type="archimate:Note" id="n-rami-label-0" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="28" width="146" height="56"/>
+        <content>Business</content>
+      </child>
+      <child xsi:type="archimate:Note" id="n-rami-label-1" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="125" width="146" height="56"/>
+        <content>Functional</content>
+      </child>
+      <child xsi:type="archimate:Note" id="n-rami-label-2" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="222" width="146" height="56"/>
+        <content>Information</content>
+      </child>
+      <child xsi:type="archimate:Note" id="n-rami-label-3" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="319" width="146" height="56"/>
+        <content>Communication</content>
+      </child>
+      <child xsi:type="archimate:Note" id="n-rami-label-4" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="416" width="146" height="56"/>
+        <content>Integration</content>
+      </child>
+      <child xsi:type="archimate:Note" id="n-rami-label-5" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" textAlignment="1">
+        <bounds x="24" y="513" width="146" height="56"/>
+        <content>Asset</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-operator" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-operator">
+        <bounds x="192" y="28" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-review" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-review">
+        <bounds x="432" y="28" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-dispatch" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-dispatch">
+        <bounds x="672" y="28" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-orders" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-orders">
+        <bounds x="912" y="28" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-rules" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-rules">
+        <bounds x="192" y="125" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-local" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-local">
+        <bounds x="432" y="125" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-portal" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-portal">
+        <bounds x="672" y="125" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-ingest" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-ingest">
+        <bounds x="192" y="222" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-history" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-history">
+        <bounds x="432" y="222" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-condition" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-condition">
+        <bounds x="672" y="222" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-broker" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dde5f8" archimateElement="e-broker">
+        <bounds x="192" y="319" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-plc" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#ebe7f0" archimateElement="e-plc">
+        <bounds x="192" y="416" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-gateway" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#ebe7f0" archimateElement="e-gateway">
+        <bounds x="432" y="416" width="198" height="56"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-rami-drive" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#e8eaed" archimateElement="e-drive">
+        <bounds x="192" y="513" width="198" height="56"/>
+      </child>
+      <documentation>Maps the cell architecture to six RAMI 4.0 layers. The scope extends from field and control devices through the station to plant maintenance.</documentation>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Telemetry and local control" id="v-telemetry">
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-plc" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#ebe7f0" archimateElement="e-plc">
+        <bounds x="34" y="45" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-controls" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-plc" target="n-telemetry-drive" archimateRelationship="r-controls"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-reads" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-plc" target="n-telemetry-gateway" archimateRelationship="r-reads"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-gateway" targetConnections="c-telemetry-reads" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#ebe7f0" archimateElement="e-gateway">
+        <bounds x="285" y="45" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-publish" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-gateway" target="n-telemetry-broker" archimateRelationship="r-publish"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-score" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-gateway" target="n-telemetry-rules" archimateRelationship="r-score"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-broker" targetConnections="c-telemetry-publish" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dde5f8" archimateElement="e-broker">
+        <bounds x="536" y="45" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-consume" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-broker" target="n-telemetry-ingest" archimateRelationship="r-consume"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-ingest" targetConnections="c-telemetry-consume" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-ingest">
+        <bounds x="787" y="45" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-append" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-ingest" target="n-telemetry-history" archimateRelationship="r-append"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-drive" targetConnections="c-telemetry-controls" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#e8eaed" archimateElement="e-drive">
+        <bounds x="34" y="210" width="193" height="65"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-rules" targetConnections="c-telemetry-score" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-rules">
+        <bounds x="285" y="210" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-alert" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-rules" target="n-telemetry-local" archimateRelationship="r-alert"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-record" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-rules" target="n-telemetry-condition" archimateRelationship="r-record"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-local" targetConnections="c-telemetry-alert" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-local">
+        <bounds x="536" y="210" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-observe" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-local" target="n-telemetry-condition" archimateRelationship="r-observe"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-history" targetConnections="c-telemetry-append c-telemetry-query" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-history">
+        <bounds x="787" y="210" width="193" height="65"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-condition" targetConnections="c-telemetry-record c-telemetry-observe" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#dbe9f8" archimateElement="e-condition">
+        <bounds x="397" y="368" width="221" height="65"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-telemetry-portal" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-portal">
+        <bounds x="787" y="368" width="193" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-telemetry-query" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-telemetry-portal" target="n-telemetry-history" archimateRelationship="r-query"/>
+      </child>
+      <documentation>Shows the telemetry path from the cell to plant history and the local health path. The PLC retains conveyor control.</documentation>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Maintenance decision and work order" id="v-maintenance">
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-operator" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-operator">
+        <bounds x="36" y="45" width="210" height="64"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-maintenance-assignment" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-maintenance-operator" target="n-maintenance-review" archimateRelationship="r-assignment"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-review" targetConnections="c-maintenance-assignment c-maintenance-localview c-maintenance-plantview" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-review">
+        <bounds x="398" y="45" width="210" height="64"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-maintenance-decision" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-maintenance-review" target="n-maintenance-dispatch" archimateRelationship="r-decision"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-dispatch" targetConnections="c-maintenance-decision" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-dispatch">
+        <bounds x="753" y="45" width="210" height="64"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-maintenance-workorder" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-maintenance-dispatch" target="n-maintenance-orders" archimateRelationship="r-workorder"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-local" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-local">
+        <bounds x="225" y="228" width="213" height="64"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-maintenance-localview" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-maintenance-local" target="n-maintenance-review" archimateRelationship="r-localview"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-portal" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#d7ece4" archimateElement="e-portal">
+        <bounds x="550" y="228" width="191" height="64"/>
+        <sourceConnection xsi:type="archimate:Connection" id="c-maintenance-plantview" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" source="n-maintenance-portal" target="n-maintenance-review" archimateRelationship="r-plantview"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="n-maintenance-orders" targetConnections="c-maintenance-workorder" font="1|Calibri|12.0|0|WINDOWS|1|0|0|0|0|0|0|0|0|1|0|0|0|0|Calibri" fontColor="#000000" lineColor="#29313d" fillColor="#f8e7bd" archimateElement="e-orders">
+        <bounds x="753" y="342" width="210" height="64"/>
+      </child>
+      <documentation>Shows who reviews an alert, which application views support the review and how a confirmed decision becomes a work order.</documentation>
+    </element>
+  </folder>
+  <purpose>Model of a two-drive conveyor cell and its plant maintenance services.</purpose>
+</archimate:model>
