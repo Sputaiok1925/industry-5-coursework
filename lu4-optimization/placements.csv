@@ -1,0 +1,82 @@
+Filter,Alarm,Historian,Reports,Alarm_ms,Historian_ms,Reports_ms,monthly_eur,monthly_kwh,LAN_mbps,WAN_mbps,Edge_vcpu,Plant_vcpu,Cloud_vcpu,feasible,score,violations
+Edge,Edge,Cloud,Cloud,12,49.466667,10,75.4,21.096,0.8,0.8,1.4,0,2.6,True,0.545649624,
+Edge,Edge,Plant,Plant,12,16.066667,16,88.0,33.768,0.8,0.0,1.4,2.6,0,True,0.684407519,
+Plant,Plant,Plant,Plant,22.533333,19.4,16,70.0,29.52,4.9,0.0,0,4.0,0,True,0.752115288,
+Edge,Plant,Edge,Plant,19.2,13,41.333333,88.0,33.552,1.22,0.0,1.6,2.4,0,True,0.785464662,
+Edge,Plant,Plant,Plant,19.2,16.066667,16,88.0,34.632,1.7,0.0,0.6,3.4,0,True,0.794464662,
+Plant,Plant,Plant,Edge,22.533333,19.4,49.333333,88.0,33.552,5.22,0.0,1.6,2.4,0,True,0.833083709,
+Plant,Plant,Edge,Plant,22.533333,26.466667,41.333333,88.0,34.2,6.02,0.0,1.0,3.0,0,True,0.838483709,
+Plant,Edge,Edge,Plant,25.466667,26.466667,41.333333,88.0,33.336,6.72,0.0,1.8,2.2,0,True,0.873188471,
+Plant,Edge,Plant,Plant,25.466667,19.4,16,88.0,34.416,5.6,0.0,0.8,3.2,0,True,0.882188471,
+Edge,Edge,Edge,Edge,12,13,24,30.0,12.96,0.0,0.0,4.0,0,0,False,0.35837594,Edge CPU
+Edge,Edge,Cloud,Edge,12,49.466667,205.333333,61.0,20.52,1.12,1.12,3.0,0,1.0,False,0.502954887,Edge CPU
+Edge,Edge,Edge,Cloud,12,13,191.333333,66.4,20.736,0.32,0.32,2.4,0,1.6,False,0.518965414,Edge CPU
+Edge,Edge,Plant,Edge,12,16.066667,49.333333,88.0,32.04,1.12,0.0,3.0,1.0,0,False,0.670007519,Edge CPU
+Edge,Edge,Edge,Plant,12,13,41.333333,88.0,32.688,0.32,0.0,2.4,1.6,0,False,0.675407519,Edge CPU
+Edge,Plant,Edge,Edge,19.2,13,24,88.0,31.824,0.9,0.0,3.2,0.8,0,False,0.771064662,Edge CPU
+Edge,Plant,Plant,Edge,19.2,16.066667,49.333333,88.0,32.904,2.02,0.0,2.2,1.8,0,False,0.780064662,Edge CPU
+Edge,Edge,Cloud,Plant,12,49.466667,172.0,119.0,40.248,0.8,1.12,1.4,1.6,1.0,False,0.819986466,monthly budget
+Plant,Plant,Edge,Edge,22.533333,26.466667,24,88.0,32.472,5.7,0.0,2.6,1.4,0,False,0.824083709,Edge CPU
+Edge,Edge,Plant,Cloud,12,16.066667,166.0,124.4,39.816,0.8,0.32,1.4,1.0,1.6,False,0.830596992,monthly budget
+Plant,Edge,Edge,Edge,25.466667,26.466667,24,88.0,31.608,6.4,0.0,3.4,0.6,0,False,0.858788471,Edge CPU
+Plant,Edge,Plant,Edge,25.466667,19.4,49.333333,88.0,32.688,5.92,0.0,2.4,1.6,0,False,0.867788471,Edge CPU
+Plant,Plant,Cloud,Plant,22.533333,52.8,172.0,101.0,36.0,4.9,1.12,0,3.0,1.0,False,0.887694236,monthly budget
+Plant,Plant,Plant,Cloud,22.533333,19.4,166.0,106.4,35.568,4.9,0.32,0,2.4,1.6,False,0.898304762,monthly budget
+Edge,Plant,Cloud,Edge,19.2,49.466667,205.333333,119.0,39.384,2.02,1.12,2.2,0.8,1.0,False,0.915643609,"Edge CPU, monthly budget"
+Plant,Plant,Cloud,Cloud,22.533333,52.8,10,115.4,34.848,4.9,0.8,0,1.4,2.6,False,0.915988972,monthly budget
+Edge,Plant,Cloud,Plant,19.2,49.466667,172.0,119.0,41.112,1.7,1.12,0.6,2.4,1.0,False,0.930043609,monthly budget
+Edge,Plant,Edge,Cloud,19.2,13,191.333333,124.4,39.6,1.22,0.32,1.6,0.8,1.6,False,0.931654135,monthly budget
+Edge,Plant,Plant,Cloud,19.2,16.066667,166.0,124.4,40.68,1.7,0.32,0.6,1.8,1.6,False,0.940654135,monthly budget
+Edge,Plant,Cloud,Cloud,19.2,49.466667,10,133.4,39.96,1.7,0.8,0.6,0.8,2.6,False,0.958338346,monthly budget
+Plant,Plant,Cloud,Edge,22.533333,52.8,205.333333,119.0,40.032,5.22,1.12,1.6,1.4,1.0,False,0.968662657,monthly budget
+Plant,Plant,Edge,Cloud,22.533333,26.466667,191.333333,124.4,40.248,6.02,0.32,1.0,1.4,1.6,False,0.984673183,monthly budget
+Plant,Edge,Cloud,Edge,25.466667,52.8,205.333333,119.0,39.168,5.92,1.12,2.4,0.6,1.0,False,1.003367419,"Edge CPU, monthly budget"
+Plant,Edge,Cloud,Plant,25.466667,52.8,172.0,119.0,40.896,5.6,1.12,0.8,2.2,1.0,False,1.017767419,monthly budget
+Plant,Edge,Edge,Cloud,25.466667,26.466667,191.333333,124.4,39.384,6.72,0.32,1.8,0.6,1.6,False,1.019377945,monthly budget
+Plant,Edge,Plant,Cloud,25.466667,19.4,166.0,124.4,40.464,5.6,0.32,0.8,1.6,1.6,False,1.028377945,monthly budget
+Plant,Edge,Cloud,Cloud,25.466667,52.8,10,133.4,39.744,5.6,0.8,0.8,0.6,2.6,False,1.046062155,monthly budget
+Edge,Cloud,Edge,Edge,81.4,13,24,59.2,20.448,0.9,0.9,3.2,0,0.8,False,1.489046617,"Alarm deadline, Edge CPU"
+Edge,Cloud,Cloud,Edge,81.4,49.466667,205.333333,68.2,20.808,2.02,2.02,2.2,0,1.8,False,1.515730827,"Alarm deadline, Edge CPU"
+Edge,Cloud,Edge,Cloud,81.4,13,191.333333,73.6,21.024,1.22,1.22,1.6,0,2.4,False,1.531741353,Alarm deadline
+Edge,Cloud,Cloud,Cloud,81.4,49.466667,10,82.6,21.384,1.7,1.7,0.6,0,3.4,False,1.558425564,Alarm deadline
+Plant,Cloud,Plant,Plant,84.733333,19.4,16,99.2,36.144,4.9,0.9,0,3.2,0.8,False,1.772728822,"Alarm deadline, monthly budget"
+Plant,Cloud,Cloud,Plant,84.733333,52.8,172.0,108.2,35.424,4.9,2.02,0,2.2,1.8,False,1.790413033,"Alarm deadline, monthly budget"
+Edge,Cloud,Plant,Edge,81.4,16.066667,49.333333,117.2,39.528,2.02,0.9,2.2,1.0,0.8,False,1.800678195,"Alarm deadline, Edge CPU, monthly budget"
+Plant,Cloud,Plant,Cloud,84.733333,19.4,166.0,113.6,34.992,4.9,1.22,0,1.6,2.4,False,1.801023559,"Alarm deadline, monthly budget"
+Edge,Cloud,Edge,Plant,81.4,13,41.333333,117.2,40.176,1.22,0.9,1.6,1.6,0.8,False,1.806078195,"Alarm deadline, monthly budget"
+Edge,Cloud,Plant,Plant,81.4,16.066667,16,117.2,41.256,1.7,0.9,0.6,2.6,0.8,False,1.815078195,"Alarm deadline, monthly budget"
+Plant,Cloud,Cloud,Cloud,84.733333,52.8,10,122.6,34.272,4.9,1.7,0,0.6,3.4,False,1.818707769,"Alarm deadline, monthly budget"
+Edge,Cloud,Cloud,Plant,81.4,49.466667,172.0,126.2,40.536,1.7,2.02,0.6,1.6,1.8,False,1.832762406,"Alarm deadline, monthly budget"
+Edge,Cloud,Plant,Cloud,81.4,16.066667,166.0,131.6,40.104,1.7,1.22,0.6,1.0,2.4,False,1.843372932,"Alarm deadline, monthly budget"
+Plant,Cloud,Edge,Edge,84.733333,26.466667,24,117.2,39.096,5.7,0.9,2.6,0.6,0.8,False,1.844697243,"Alarm deadline, Edge CPU, monthly budget"
+Plant,Cloud,Plant,Edge,84.733333,19.4,49.333333,117.2,40.176,5.22,0.9,1.6,1.6,0.8,False,1.853697243,"Alarm deadline, monthly budget"
+Plant,Cloud,Edge,Plant,84.733333,26.466667,41.333333,117.2,40.824,6.02,0.9,1.0,2.2,0.8,False,1.859097243,"Alarm deadline, monthly budget"
+Plant,Cloud,Cloud,Edge,84.733333,52.8,205.333333,126.2,39.456,5.22,2.02,1.6,0.6,1.8,False,1.871381454,"Alarm deadline, monthly budget"
+Plant,Cloud,Edge,Cloud,84.733333,26.466667,191.333333,131.6,39.672,6.02,1.22,1.0,0.6,2.4,False,1.88739198,"Alarm deadline, monthly budget"
+Cloud,Cloud,Cloud,Cloud,115.733333,83.8,10,70.0,15.84,4.9,4.9,0,0,4.0,False,1.96954386,"Alarm deadline, WAN bandwidth"
+Cloud,Cloud,Edge,Edge,115.733333,126.266667,24,64.6,20.664,5.7,5.7,2.6,0,1.4,False,1.995533333,"Alarm deadline, Historian deadline, WAN bandwidth, Edge CPU"
+Cloud,Cloud,Cloud,Edge,115.733333,83.8,205.333333,73.6,21.024,5.22,5.22,1.6,0,2.4,False,2.022217544,"Alarm deadline, WAN bandwidth"
+Cloud,Cloud,Edge,Cloud,115.733333,126.266667,191.333333,79.0,21.24,6.02,6.02,1.0,0,3.0,False,2.03822807,"Alarm deadline, Historian deadline, WAN bandwidth"
+Cloud,Edge,Edge,Edge,125.266667,126.266667,24,57.4,20.376,6.4,6.4,3.4,0,0.6,False,2.110376441,"Alarm deadline, Historian deadline, WAN bandwidth, Edge CPU"
+Cloud,Edge,Cloud,Edge,125.266667,83.8,205.333333,66.4,20.736,5.92,5.92,2.4,0,1.6,False,2.137060652,"Alarm deadline, WAN bandwidth, Edge CPU"
+Cloud,Edge,Edge,Cloud,125.266667,126.266667,191.333333,71.8,20.952,6.72,6.72,1.8,0,2.2,False,2.153071178,"Alarm deadline, Historian deadline, WAN bandwidth"
+Cloud,Edge,Cloud,Cloud,125.266667,83.8,10,80.8,21.312,5.6,5.6,0.8,0,3.2,False,2.179755388,"Alarm deadline, WAN bandwidth"
+Cloud,Cloud,Plant,Plant,115.733333,119.2,16,104.6,35.712,4.9,5.7,0,2.6,1.4,False,2.226196491,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Cloud,Cloud,Plant,115.733333,83.8,172.0,113.6,34.992,4.9,5.22,0,1.6,2.4,False,2.243880702,"Alarm deadline, WAN bandwidth, monthly budget"
+Cloud,Cloud,Plant,Cloud,115.733333,119.2,166.0,119.0,34.56,4.9,6.02,0,1.0,3.0,False,2.254491228,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Plant,Plant,122.333333,119.2,16,97.4,36.288,4.9,6.4,0,3.4,0.6,False,2.306334837,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Cloud,Plant,Edge,115.733333,119.2,49.333333,122.6,39.744,5.22,5.7,1.6,1.0,1.4,False,2.307164912,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Cloud,Edge,Plant,115.733333,126.266667,41.333333,122.6,40.392,6.02,5.7,1.0,1.6,1.4,False,2.312564912,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Cloud,Plant,122.333333,83.8,172.0,106.4,35.568,4.9,5.92,0,2.4,1.6,False,2.324019048,"Alarm deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Plant,Cloud,122.333333,119.2,166.0,111.8,35.136,4.9,6.72,0,1.8,2.2,False,2.334629574,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Cloud,Cloud,122.333333,83.8,10,120.8,34.416,4.9,5.6,0,0.8,3.2,False,2.352313784,"Alarm deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Edge,Edge,122.333333,126.266667,24,115.4,39.24,5.7,6.4,2.6,0.8,0.6,False,2.378303258,"Alarm deadline, Historian deadline, WAN bandwidth, Edge CPU, monthly budget"
+Cloud,Plant,Plant,Edge,122.333333,119.2,49.333333,115.4,40.32,5.22,6.4,1.6,1.8,0.6,False,2.387303258,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Edge,Plant,122.333333,126.266667,41.333333,115.4,40.968,6.02,6.4,1.0,2.4,0.6,False,2.392703258,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Cloud,Edge,122.333333,83.8,205.333333,124.4,39.6,5.22,5.92,1.6,0.8,1.6,False,2.404987469,"Alarm deadline, WAN bandwidth, monthly budget"
+Cloud,Plant,Edge,Cloud,122.333333,126.266667,191.333333,129.8,39.816,6.02,6.72,1.0,0.8,2.2,False,2.420997995,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Edge,Plant,Edge,125.266667,119.2,49.333333,115.4,39.456,5.92,6.4,2.4,1.0,0.6,False,2.42200802,"Alarm deadline, Historian deadline, WAN bandwidth, Edge CPU, monthly budget"
+Cloud,Edge,Edge,Plant,125.266667,126.266667,41.333333,115.4,40.104,6.72,6.4,1.8,1.6,0.6,False,2.42740802,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Edge,Plant,Plant,125.266667,119.2,16,115.4,41.184,5.6,6.4,0.8,2.6,0.6,False,2.43640802,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
+Cloud,Edge,Cloud,Plant,125.266667,83.8,172.0,124.4,40.464,5.6,5.92,0.8,1.6,1.6,False,2.454092231,"Alarm deadline, WAN bandwidth, monthly budget"
+Cloud,Edge,Plant,Cloud,125.266667,119.2,166.0,129.8,40.032,5.6,6.72,0.8,1.0,2.2,False,2.464702757,"Alarm deadline, Historian deadline, WAN bandwidth, monthly budget"
