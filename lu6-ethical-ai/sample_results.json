@@ -1,0 +1,38 @@
+{
+  "cohorts": {
+    "matte": {
+      "defective": 200,
+      "good": 200,
+      "defective_pass_candidates": 2,
+      "good_routed_to_review": 14,
+      "miss_rate": 0.01,
+      "good_review_rate": 0.07,
+      "cohort_gates_met": true
+    },
+    "glossy": {
+      "defective": 200,
+      "good": 200,
+      "defective_pass_candidates": 12,
+      "good_routed_to_review": 20,
+      "miss_rate": 0.06,
+      "good_review_rate": 0.1,
+      "cohort_gates_met": false
+    }
+  },
+  "miss_rate_gap": 0.05,
+  "release_recommendation": "MANUAL_ONLY",
+  "examples": {
+    "uncertain": [
+      "REVIEW",
+      "Score between pass and flag cutoffs"
+    ],
+    "late": [
+      "HOLD",
+      "Inspection unavailable or late"
+    ],
+    "unsupported_finish": [
+      "HOLD",
+      "Unsupported packaging finish"
+    ]
+  }
+}
